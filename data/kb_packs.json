@@ -1,71 +1,80 @@
 {
-  "schema_version": "1.0.0",
-  "pack_version": "2026.12-starter",
-  "disclaimer": "Playful pattern estimates for entertainment and journaling, not veterinary diagnosis.",
+  "schema_version": "2.0.0-beta",
+  "pack_name": "feline-communication-research-base",
+  "disclaimer": "Pattern guides for caregivers and entertainment; never a substitute for a veterinarian.",
+  "research_domains": [
+    {
+      "id": "cat_directed_meows",
+      "topic": "Human-directed vocalizations and individual caller acoustics",
+      "evidence_tier": "peer_reviewed_ethology",
+      "key_takeaway": "Adult cats tailor meow pitch and usage heavily to human caregivers rather than relying on one fixed dictionary.",
+      "reference_hint": "Search journal literature on domestic cat acoustic individuality and human-directed vocalizations (e.g., Nicastro, McComb, Tavernier)."
+    },
+    {
+      "id": "feline_grimace_and_pain",
+      "topic": "Facial action units, ear flattening, and pain screening",
+      "evidence_tier": "peer_reviewed_ethology",
+      "key_takeaway": "Ear position, orbital tightening, and muzzle tension are core welfare indicators; suppress playful captions when present.",
+      "reference_hint": "Review Feline Grimace Scale validation studies (Evangelista et al.) and AAFP/ISFM feline pain guidelines."
+    },
+    {
+      "id": "affiliative_signals",
+      "topic": "Slow-blink interactions and social approach cues",
+      "evidence_tier": "peer_reviewed_ethology",
+      "key_takeaway": "Half-closed eye blinks and approach-latency shifts correlate with positive social engagement in familiar humans.",
+      "reference_hint": "Review Humphrey et al. (Scientific Reports) on slow-blink sequences in domestic cats."
+    },
+    {
+      "id": "purr_and_context",
+      "topic": "Purring across contentment, solicitation, and recovery",
+      "evidence_tier": "peer_reviewed_ethology",
+      "key_takeaway": "Purring is not exclusively proof of relaxation; high-frequency solicitation components and illness contexts both occur.",
+      "reference_hint": "Review McComb et al. (solicitation purr) and veterinary nursing literature on post-op/stress purring."
+    }
+  ],
   "intents": {
     "hungry": {
       "label": "Hungry",
+      "badge": "Meal-Time Diplomat",
       "audio_vec": [0.1, 0.7, 0.72, 0.65],
       "visual_vec": [0.62, 0.45, 0.52, 0.48, 0.72],
-      "micro_action": "Check the meal schedule first; avoid rewarding midnight yowls with treats.",
-      "archetype_id": "meal_diplomat"
+      "micro_action": "Check your kitten's regular feeding window first so meows stay tied to healthy routines."
     },
     "greeting": {
       "label": "Greeting",
+      "badge": "Slow-Blink Envoy",
       "audio_vec": [-0.35, 0.65, 0.45, 0.78],
       "visual_vec": [0.68, 0.42, 0.48, 0.35, 0.82],
-      "micro_action": "Offer a slow blink or let the kitten sniff your knuckles.",
-      "archetype_id": "slow_blink_envoy"
+      "micro_action": "Answer with a gentle slow blink or let your kitten sniff your hand at their own pace."
     },
     "play": {
       "label": "Play",
+      "badge": "Zoomie Scout",
       "audio_vec": [-0.15, 0.25, 0.85, 0.45],
       "visual_vec": [0.58, 0.55, 0.65, 0.88, 0.58],
-      "micro_action": "Redirect toward a wand toy or kicker—keep bare fingers out of reach.",
-      "archetype_id": "gremlin_scout"
+      "micro_action": "Channel that energy into a wand toy or kicker rather than fingers."
     },
     "annoyed": {
       "label": "Annoyed",
+      "badge": "Threshold Inspector",
       "audio_vec": [0.25, -0.75, 0.62, 0.38],
       "visual_vec": [0.46, 0.40, 0.56, 0.40, 0.60],
-      "micro_action": "Check closed doors, litter box cleanliness, or fresh water.",
-      "archetype_id": "threshold_inspector"
+      "micro_action": "Check if a door is closed, water is fresh, or the litter box needs a quick scoop."
     },
     "weird_flex": {
-      "label": "Weird Flex",
+      "label": "Quirky",
+      "badge": "Loaf Architect",
       "audio_vec": [-0.2, 0.0, 0.22, 0.32],
       "visual_vec": [0.50, 0.35, 0.38, 0.16, 0.52],
-      "micro_action": "Log it in the journal and watch if the pose repeats tomorrow.",
-      "archetype_id": "loaf_architect"
+      "micro_action": "Some moments are simply pure kitten personality—save it and see if it becomes a habit."
     }
   },
-  "visual_cues": [
-    {
-      "id": "loaf_tuck",
-      "name": "Bread-Loaf Tuck",
-      "common_intents": ["weird_flex", "greeting"],
-      "anatomy_caveat": "Can still happen during mild discomfort; check breathing and posture."
-    },
-    {
-      "id": "airplane_ears",
-      "name": "Swept / Airplane Ears",
-      "common_intents": ["annoyed"],
-      "anatomy_caveat": "Scottish Fold and Rex cats need extra context before reading ear angle."
-    }
-  ],
-  "archetypes": [
-    { "id": "meal_diplomat", "title": "Meal-Time Diplomat", "rarity": "common" },
-    { "id": "slow_blink_envoy", "title": "Slow-Blink Envoy", "rarity": "common" },
-    { "id": "gremlin_scout", "title": "Gremlin Hour Scout", "rarity": "rare" },
-    { "id": "threshold_inspector", "title": "Threshold Inspector", "rarity": "common" },
-    { "id": "loaf_architect", "title": "Bread-Loaf Architect", "rarity": "rare" }
-  ],
   "safety_overrides": {
     "suppress_share_card_on_distress": true,
     "vet_check_triggers": [
       "repeated_low_yowl",
-      "hiding_with_appetite_drop",
-      "labored_breathing_or_straining"
+      "squinting_or_grimace_with_lethargy",
+      "litter_straining_or_appetite_loss"
     ]
   }
 }
