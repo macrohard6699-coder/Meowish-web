@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "pack_version": "2026.12-starter",
+  "disclaimer": "Playful pattern estimates for entertainment and journaling, not veterinary diagnosis.",
+  "intents": {
+    "hungry": {
+      "label": "Hungry",
+      "audio_vec": [0.1, 0.7, 0.72, 0.65],
+      "visual_vec": [0.62, 0.45, 0.52, 0.48, 0.72],
+      "micro_action": "Check the meal schedule first; avoid rewarding midnight yowls with treats.",
+      "archetype_id": "meal_diplomat"
+    },
+    "greeting": {
+      "label": "Greeting",
+      "audio_vec": [-0.35, 0.65, 0.45, 0.78],
+      "visual_vec": [0.68, 0.42, 0.48, 0.35, 0.82],
+      "micro_action": "Offer a slow blink or let the kitten sniff your knuckles.",
+      "archetype_id": "slow_blink_envoy"
+    },
+    "play": {
+      "label": "Play",
+      "audio_vec": [-0.15, 0.25, 0.85, 0.45],
+      "visual_vec": [0.58, 0.55, 0.65, 0.88, 0.58],
+      "micro_action": "Redirect toward a wand toy or kicker—keep bare fingers out of reach.",
+      "archetype_id": "gremlin_scout"
+    },
+    "annoyed": {
+      "label": "Annoyed",
+      "audio_vec": [0.25, -0.75, 0.62, 0.38],
+      "visual_vec": [0.46, 0.40, 0.56, 0.40, 0.60],
+      "micro_action": "Check closed doors, litter box cleanliness, or fresh water.",
+      "archetype_id": "threshold_inspector"
+    },
+    "weird_flex": {
+      "label": "Weird Flex",
+      "audio_vec": [-0.2, 0.0, 0.22, 0.32],
+      "visual_vec": [0.50, 0.35, 0.38, 0.16, 0.52],
+      "micro_action": "Log it in the journal and watch if the pose repeats tomorrow.",
+      "archetype_id": "loaf_architect"
+    }
+  },
+  "visual_cues": [
+    {
+      "id": "loaf_tuck",
+      "name": "Bread-Loaf Tuck",
+      "common_intents": ["weird_flex", "greeting"],
+      "anatomy_caveat": "Can still happen during mild discomfort; check breathing and posture."
+    },
+    {
+      "id": "airplane_ears",
+      "name": "Swept / Airplane Ears",
+      "common_intents": ["annoyed"],
+      "anatomy_caveat": "Scottish Fold and Rex cats need extra context before reading ear angle."
+    }
+  ],
+  "archetypes": [
+    { "id": "meal_diplomat", "title": "Meal-Time Diplomat", "rarity": "common" },
+    { "id": "slow_blink_envoy", "title": "Slow-Blink Envoy", "rarity": "common" },
+    { "id": "gremlin_scout", "title": "Gremlin Hour Scout", "rarity": "rare" },
+    { "id": "threshold_inspector", "title": "Threshold Inspector", "rarity": "common" },
+    { "id": "loaf_architect", "title": "Bread-Loaf Architect", "rarity": "rare" }
+  ],
+  "safety_overrides": {
+    "suppress_share_card_on_distress": true,
+    "vet_check_triggers": [
+      "repeated_low_yowl",
+      "hiding_with_appetite_drop",
+      "labored_breathing_or_straining"
+    ]
+  }
+}
