@@ -1,80 +1,95 @@
 {
-  "schema_version": "2.0.0-beta",
-  "pack_name": "feline-communication-research-base",
-  "disclaimer": "Pattern guides for caregivers and entertainment; never a substitute for a veterinarian.",
-  "research_domains": [
+  "version": "2.0",
+  "entries": [
     {
-      "id": "cat_directed_meows",
-      "topic": "Human-directed vocalizations and individual caller acoustics",
-      "evidence_tier": "peer_reviewed_ethology",
-      "key_takeaway": "Adult cats tailor meow pitch and usage heavily to human caregivers rather than relying on one fixed dictionary.",
-      "reference_hint": "Search journal literature on domestic cat acoustic individuality and human-directed vocalizations (e.g., Nicastro, McComb, Tavernier)."
+      "id": "emo-overwhelmed-reset",
+      "category": "emotional_support",
+      "keywords": ["stressed", "overwhelmed", "guilty", "anxious", "exhausted", "burnout", "lonely", "cry"],
+      "intents": ["anxious", "distress", "greeting"],
+      "rooms": ["home", "bedroom", "living_room"],
+      "title": "Caregiver exhale & tiny wins",
+      "advice": "You do not have to decode every meow tonight. If food, clean water, and a quiet litter box are covered, take one slow breath—kittens thrive on steady calm more than perfection.",
+      "vetRedFlag": false
     },
     {
-      "id": "feline_grimace_and_pain",
-      "topic": "Facial action units, ear flattening, and pain screening",
-      "evidence_tier": "peer_reviewed_ethology",
-      "key_takeaway": "Ear position, orbital tightening, and muzzle tension are core welfare indicators; suppress playful captions when present.",
-      "reference_hint": "Review Feline Grimace Scale validation studies (Evangelista et al.) and AAFP/ISFM feline pain guidelines."
+      "id": "emo-grief-comfort",
+      "category": "emotional_support",
+      "keywords": ["miss", "loss", "sad", "hurt", "vet bill", "scared", "worried"],
+      "intents": ["hiding", "lethargic", "distress"],
+      "rooms": ["home", "carrier"],
+      "title": "Gentle check-in without pressure",
+      "advice": "Validate the worry first, then pick one concrete observation to write down (appetite, breathing rate, or litter trips) so you have a clear anchor.",
+      "vetRedFlag": false
     },
     {
-      "id": "affiliative_signals",
-      "topic": "Slow-blink interactions and social approach cues",
-      "evidence_tier": "peer_reviewed_ethology",
-      "key_takeaway": "Half-closed eye blinks and approach-latency shifts correlate with positive social engagement in familiar humans.",
-      "reference_hint": "Review Humphrey et al. (Scientific Reports) on slow-blink sequences in domestic cats."
+      "id": "care-wand-cooldown",
+      "category": "kitten_care",
+      "keywords": ["zoomies", "hyper", "biting", "scratching", "night", "awake", "play"],
+      "intents": ["zoomies", "playful", "restless"],
+      "rooms": ["living_room", "bedroom", "home"],
+      "title": "Hunt-catch-eat-sleep cycle",
+      "advice": "Run two 5-minute wand-toy chases, let the kitten actually catch the lure, then serve a small meal to encourage grooming and longer sleep.",
+      "vetRedFlag": false
     },
     {
-      "id": "purr_and_context",
-      "topic": "Purring across contentment, solicitation, and recovery",
-      "evidence_tier": "peer_reviewed_ethology",
-      "key_takeaway": "Purring is not exclusively proof of relaxation; high-frequency solicitation components and illness contexts both occur.",
-      "reference_hint": "Review McComb et al. (solicitation purr) and veterinary nursing literature on post-op/stress purring."
+      "id": "care-hiding-routine",
+      "category": "kitten_care",
+      "keywords": ["hiding", "shy", "new kitten", "carrier", "litter", "water"],
+      "intents": ["hiding", "anxious", "greeting"],
+      "rooms": ["home", "bathroom", "carrier"],
+      "title": "Basecamp & low-pressure bonding",
+      "advice": "Keep a covered retreat, fresh water away from the litter box, and sit nearby reading softly instead of forcing eye contact or lifting.",
+      "vetRedFlag": false
+    },
+    {
+      "id": "care-vet-red-flags",
+      "category": "kitten_care",
+      "keywords": ["open mouth", "panting", "bleeding", "seizure", "collapse", "blocked", "vomiting", "pale gums", "pain"],
+      "intents": ["distress", "lethargic"],
+      "rooms": ["home", "carrier"],
+      "title": "Same-day vet triage",
+      "advice": "Open-mouth breathing, repeated vomiting, trouble urinating, pale gums, or sudden collapse needs prompt veterinary care—skip playful captions.",
+      "vetRedFlag": true
+    },
+    {
+      "id": "assume-purr-only-happy",
+      "category": "assumptions",
+      "keywords": ["purr", "purring", "happy", "pain", "self soothing"],
+      "intents": ["greeting", "hiding", "anxious"],
+      "rooms": ["home", "bedroom"],
+      "title": "Purring is not always pure joy",
+      "advice": "Common assumption: purring always means relaxation. Cats also purr to self-soothe during stress, hunger, or discomfort—pair it with posture and appetite.",
+      "vetRedFlag": false
+    },
+    {
+      "id": "assume-slow-blink-reject",
+      "category": "assumptions",
+      "keywords": ["ignore", "turned back", "slow blink", " aloof", "cold"],
+      "intents": ["greeting", "playful"],
+      "rooms": ["home", "living_room"],
+      "title": "Turning away can mean trust",
+      "advice": "Common assumption: turning away means rejection. In multi-cat and human spaces, showing a flank or slow-blinking often signals low threat and trust.",
+      "vetRedFlag": false
+    },
+    {
+      "id": "fact-whisker-radar",
+      "category": "fun_facts",
+      "keywords": ["whiskers", "dark", "doorway", "fit", "fact"],
+      "intents": ["playful", "zoomies", "greeting"],
+      "rooms": ["home", "living_room"],
+      "title": "Whiskers as spatial gauges",
+      "advice": "Fun fact: a kitten's whiskers are richly innervated proprioceptors that help estimate tight openings and air currents—never trim them.",
+      "vetRedFlag": false
+    },
+    {
+      "id": "fact-meow-for-humans",
+      "category": "fun_facts",
+      "keywords": ["meow", "talking", "vocal", "why meow", "fact"],
+      "intents": ["greeting", "playful"],
+      "rooms": ["home", "kitchen"],
+      "title": "Meows evolved for humans",
+      "advice": "Fun fact: adult cats rarely rely on classic meows with each other; they tune pitch and timing heavily for human caregivers.",
+      "vetRedFlag": false
     }
-  ],
-  "intents": {
-    "hungry": {
-      "label": "Hungry",
-      "badge": "Meal-Time Diplomat",
-      "audio_vec": [0.1, 0.7, 0.72, 0.65],
-      "visual_vec": [0.62, 0.45, 0.52, 0.48, 0.72],
-      "micro_action": "Check your kitten's regular feeding window first so meows stay tied to healthy routines."
-    },
-    "greeting": {
-      "label": "Greeting",
-      "badge": "Slow-Blink Envoy",
-      "audio_vec": [-0.35, 0.65, 0.45, 0.78],
-      "visual_vec": [0.68, 0.42, 0.48, 0.35, 0.82],
-      "micro_action": "Answer with a gentle slow blink or let your kitten sniff your hand at their own pace."
-    },
-    "play": {
-      "label": "Play",
-      "badge": "Zoomie Scout",
-      "audio_vec": [-0.15, 0.25, 0.85, 0.45],
-      "visual_vec": [0.58, 0.55, 0.65, 0.88, 0.58],
-      "micro_action": "Channel that energy into a wand toy or kicker rather than fingers."
-    },
-    "annoyed": {
-      "label": "Annoyed",
-      "badge": "Threshold Inspector",
-      "audio_vec": [0.25, -0.75, 0.62, 0.38],
-      "visual_vec": [0.46, 0.40, 0.56, 0.40, 0.60],
-      "micro_action": "Check if a door is closed, water is fresh, or the litter box needs a quick scoop."
-    },
-    "weird_flex": {
-      "label": "Quirky",
-      "badge": "Loaf Architect",
-      "audio_vec": [-0.2, 0.0, 0.22, 0.32],
-      "visual_vec": [0.50, 0.35, 0.38, 0.16, 0.52],
-      "micro_action": "Some moments are simply pure kitten personality—save it and see if it becomes a habit."
-    }
-  },
-  "safety_overrides": {
-    "suppress_share_card_on_distress": true,
-    "vet_check_triggers": [
-      "repeated_low_yowl",
-      "squinting_or_grimace_with_lethargy",
-      "litter_straining_or_appetite_loss"
-    ]
-  }
+  ]
 }
