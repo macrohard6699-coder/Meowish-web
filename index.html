@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeoWish · 喵星證物解碼器</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131822;
+      --panel-2: #1a2130;
+      --ink: #f4f7fc;
+      --muted: #98a5bd;
+      --accent: #f4a261;
+      --accent-soft: rgba(244, 162, 97, 0.16);
+      --border: #273146;
+      --ok: #6ee7b7;
+      --warn-bg: rgba(239, 68, 68, 0.16);
+      --warn-ink: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Hiragino Sans", ui-sans-serif, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 64px; display: grid; gap: 16px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 14px 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 52px; height: 52px; border-radius: 14px; background: var(--accent-soft); padding: 4px; object-fit: contain; }
+    .lang-switch { display: flex; gap: 4px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 4px; }
+    .lang-btn { border: 0; background: transparent; color: var(--muted); padding: 6px 11px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .lang-btn.active { background: var(--accent); color: #15120f; }
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill { font-size: 0.78rem; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel-2); color: var(--muted); }
+    .pill.ready { color: var(--ok); }
+    .pill.busy { color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 18px; display: grid; gap: 12px; align-content: start; }
+    h2 { margin: 0; font-size: 1.03rem; }
+    label { font-size: 0.82rem; color: var(--muted); display: grid; gap: 4px; }
+    input, select, button { font: inherit; border-radius: 10px; border: 1px solid var(--border); padding: 9px 12px; background: var(--panel-2); color: var(--ink); }
+    button { cursor: pointer; }
+    button.primary { background: var(--accent); color: #15120f; border-color: var(--accent); font-weight: 700; }
+    button.rec.active { background: #ef4444; border-color: #ef4444; color: #fff; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tag { font-size: 0.78rem; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); border: 1px solid rgba(244, 162, 97, 0.35); }
+    .media-preview { width: 100%; max-height: 200px; object-fit: contain; border-radius: 12px; background: #090c12; display: none; }
+    .readout { padding: 10px 12px; border-radius: 12px; background: #0f131c; border: 1px solid var(--border); font-size: 0.85rem; }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .kpi { background: #0f131c; border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .kpi .k { font-size: 0.72rem; color: var(--muted); }
+    .kpi .v { font-size: 0.92rem; font-weight: 700; margin-top: 2px; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip { font-size: 0.82rem; padding: 6px 11px; border-radius: 999px; background: var(--accent-soft); border: 1px solid rgba(244, 162, 97, 0.35); color: var(--ink); }
+    .chat-log { display: grid; gap: 8px; max-height: 310px; overflow-y: auto; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: #0f131c; }
+    .msg { padding: 9px 12px; border-radius: 12px; font-size: 0.92rem; white-space: pre-wrap; }
+    .msg.user { background: var(--accent-soft); border: 1px solid rgba(244, 162, 97, 0.35); justify-self: end; max-width: 85%; }
+    .msg.assistant { background: var(--panel-2); border: 1px solid var(--border); justify-self: start; max-width: 90%; }
+    .alert { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid rgba(239, 68, 68, 0.45); padding: 11px 14px; border-radius: 14px; display: none; }
+    .preview-img { width: 100%; border-radius: 14px; border: 1px solid var(--border); display: block; background: #090c12; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <img src="./assets/meowish-logo.png" alt="MeoWish logo" onerror="this.style.display='none'" />
+        <div>
+          <h1 style="margin:0;font-size:1.25rem;" data-i18n="title">MeoWish · 喵星證物解碼器</h1>
+          <div class="muted" data-i18n="subtitle">以語音、照片或影片作為證物，解鎖趣味評分卡、知識庫與 DeepSeek 對話</div>
+        </div>
+      </div>
+      <div class="pills">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="zh-Hant" type="button">繁中</button>
+          <button class="lang-btn" data-lang="en" type="button">EN</button>
+          <button class="lang-btn" data-lang="ja" type="button">日本語</button>
+        </div>
+        <span class="pill" id="evidencePill">證物：0 份鎖定</span>
+        <span class="pill ready" id="aiPill">DeepSeek：待命</span>
+      </div>
+    </header>
+
+    <div id="distressBanner" class="alert" data-i18n="vetAlert">
+      提示：偵測到潛在健康警訊，請先暫停趣味解讀並聯繫獸醫。
+    </div>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between;">
+        <h2 data-i18n="lockerTitle">證物櫃（需先提交語音、照片或影片）</h2>
+        <button id="resetBtn" type="button" data-i18n="resetBtn">清空證物</button>
+      </div>
+      <div class="tags" id="evidenceTags"></div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2 data-i18n="audioTitle">證物 A：語音錄製／上傳</h2>
+        <div class="row">
+          <button class="primary rec" id="recBtn" type="button" data-i18n="recBtn">錄製喵叫</button>
+          <button id="stopBtn" type="button" disabled data-i18n="stopBtn">停止並歸檔</button>
+          <span class="muted" id="recTimer">0.0s</span>
+        </div>
+        <input id="audioInput" type="file" accept="audio/*" />
+        <audio id="audioPlayer" controls style="width:100%;display:none;"></audio>
+        <div class="readout" id="voiceReadout" data-i18n="audioEmpty">尚未歸檔語音證物。</div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="mediaTitle">證物 B：照片／影片上傳</h2>
+        <input id="mediaInput" type="file" accept="image/*,video/*" />
+        <img id="imgPreview" class="media-preview" alt="Photo exhibit" />
+        <video id="vidPreview" class="media-preview" controls playsinline></video>
+        <div class="readout" id="mediaReadout" data-i18n="mediaEmpty">尚未歸檔影像證物。</div>
+      </section>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2 data-i18n="readingTitle">解碼副類別與設定</h2>
+        <div class="kpis">
+          <div class="kpi"><div class="k" data-i18n="kpiIntent">意圖</div><div class="v" id="outIntent">LOCKED</div></div>
+          <div class="kpi"><div class="k" data-i18n="kpiDesire">想做什麼</div><div class="v" id="outDesire">—</div></div>
+          <div class="kpi"><div class="k" data-i18n="kpiVibe">狀態氛圍</div><div class="v" id="outWellbeing">—</div></div>
+        </div>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px;">
+          <label><span data-i18n="catNameLbl">主子暱稱</span><input id="catName" value="Mochi" maxlength="40" /></label>
+          <label><span data-i18n="subcatLbl">解碼副類別</span>
+            <select id="subcategory">
+              <option value="vocal_theater">vocal_theater · 聲線劇場</option>
+              <option value="body_signals">body_signals · 肢體訊號</option>
+              <option value="play_routines">play_routines · 放電作息</option>
+              <option value="nutrition_hydration">nutrition_hydration · 飲水糧食</option>
+              <option value="environment_setup">environment_setup · 環境配置</option>
+              <option value="social_bonding">social_bonding · 互動陪伴</option>
+              <option value="assumptions_mythbusting">assumptions_mythbusting · 迷思破解</option>
+              <option value="fun_facts">fun_facts · 喵星冷知識</option>
+              <option value="emotional_support">emotional_support · 鏟屎官安撫</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <select id="room">
+            <option value="home">home</option>
+            <option value="living_room">living_room</option>
+            <option value="bedroom">bedroom</option>
+            <option value="kitchen">kitchen</option>
+          </select>
+          <button class="primary" id="reAnalyzeBtn" type="button" disabled data-i18n="rerunBtn">重新生成判決</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="cardTitle">評分卡與圖表（1200×760 校準）</h2>
+        <img id="cardPreview" class="preview-img" alt="MeoWish score card" />
+        <div class="row">
+          <a id="downloadLink" download="meowish-card.png" style="color:var(--accent);font-size:0.9rem;" data-i18n="downloadBtn">下載 PNG</a>
+          <span class="muted" id="captionOut">尚未解鎖</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2 data-i18n="chatTitle">DeepSeek 證物對話框</h2>
+      <div class="chips" id="quickChips">
+        <button class="chip" type="button" data-q-key="chipWant" disabled>牠現在想做什麼？</button>
+        <button class="chip" type="button" data-q-key="chipState" disabled>身心狀態與情緒如何？</button>
+        <button class="chip" type="button" data-q-key="chipMyth" disabled>迷思破解或冷知識</button>
+      </div>
+      <div id="chatLog" class="chat-log"></div>
+      <form id="chatForm" class="row">
+        <input id="chatInput" maxlength="300" style="flex:1;" disabled required />
+        <button class="primary" id="chatSendBtn" type="submit" disabled data-i18n="sendBtn">送出</button>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    const WORKER_URL = "https://meowish.macrohard6699.workers.dev/";
+    const UI_COPY = {
+      "zh-Hant": {
+        title: "MeoWish · 喵星證物解碼器",
+        subtitle: "以語音、照片或影片作為證物，解鎖趣味評分卡、知識庫與 DeepSeek 對話",
+        lockerTitle: "證物櫃（需先提交語音、照片或影片）",
+        lockerEmpty: "尚無證物。錄製喵叫或上傳照片／影片即可解鎖評分卡與對話。",
+        resetBtn: "清空證物",
+        audioTitle: "證物 A：語音錄製／上傳",
+        recBtn: "錄製喵叫", stopBtn: "停止並歸檔", audioEmpty: "尚未歸檔語音證物。",
+        mediaTitle: "證物 B：照片／影片上傳", mediaEmpty: "尚未歸檔影像證物。",
+        readingTitle: "解碼副類別與設定",
+        kpiIntent: "意圖", kpiDesire: "想做什麼", kpiVibe: "狀態氛圍",
+        catNameLbl: "主子暱稱", subcatLbl: "解碼副類別", rerunBtn: "重新生成判決",
+        cardTitle: "評分卡與圖表（1200×760 校準）", downloadBtn: "下載 PNG",
+        chatTitle: "DeepSeek 證物對話框", sendBtn: "送出",
+        chatPlaceholderLocked: "請先提交語音、照片或影片證物以解鎖對話…",
+        chatPlaceholderReady: "聊聊主子的情緒、想做的事、照護或冷知識…",
+        chipWant: "牠現在想做什麼？", chipState: "身心狀態與情緒如何？", chipMyth: "迷思破解或冷知識",
+        vetAlert: "提示：偵測到潛在健康警訊，請先暫停趣味解讀並聯繫獸醫。",
+        thinking: "MeoWish 正在比對證物與知識庫…",
+        evPill: (n) => n ? `證物：${n} 份已解鎖` : "證物：0 份鎖定",
+        aiReady: "DeepSeek：待命", aiBusy: "DeepSeek：解碼中…", aiDone: "DeepSeek：已同步"
+      },
+      "en": {
+        title: "MeoWish · Kitten Evidence Decoder",
+        subtitle: "Audio, photo, or video exhibits unlock the score card, flexible KB, and DeepSeek chat",
+        lockerTitle: "Evidence Locker (Audio, Photo, or Video Required)",
+        lockerEmpty: "No exhibits filed yet. Record a meow or upload media to unlock.",
+        resetBtn: "Clear Exhibits",
+        audioTitle: "Exhibit A: Audio Capture / Upload",
+        recBtn: "Record Meow", stopBtn: "Stop & File", audioEmpty: "No audio exhibit filed.",
+        mediaTitle: "Exhibit B: Photo / Video Upload", mediaEmpty: "No visual exhibit filed.",
+        readingTitle: "Subcategory & Profile",
+        kpiIntent: "Intent", kpiDesire: "Wants", kpiVibe: "Vibe",
+        catNameLbl: "Kitty Name", subcatLbl: "Subcategory", rerunBtn: "Re-Run Verdict",
+        cardTitle: "Score Card & Chart (1200×760)", downloadBtn: "Download PNG",
+        chatTitle: "DeepSeek Evidence Chat", sendBtn: "Send",
+        chatPlaceholderLocked: "File audio, photo, or video evidence first to unlock chat…",
+        chatPlaceholderReady: "Ask about mood, desires, routines, or fun facts…",
+        chipWant: "What do they want right now?", chipState: "How is their mood & well-being?", chipMyth: "Myth check or fun fact",
+        vetAlert: "Care pause: potential red flag detected—skip jokes and check with a vet.",
+        thinking: "MeoWish is checking exhibits & KB…",
+        evPill: (n) => n ? `Evidence: ${n} unlocked` : "Evidence: 0 locked",
+        aiReady: "DeepSeek: standby", aiBusy: "DeepSeek: decoding…", aiDone: "DeepSeek: synced"
+      },
+      "ja": {
+        title: "MeoWish · 子猫の証拠デコーダー",
+        subtitle: "音声・写真・動画を証拠としてスコアカード、KB、DeepSeekチャットを解放",
+        lockerTitle: "証拠ロッカー（音声・写真・動画が必要）",
+        lockerEmpty: "証拠はまだありません。録音またはメディアを追加してください。",
+        resetBtn: "証拠をクリア",
+        audioTitle: "証拠A：音声録音／アップロード",
+        recBtn: "鳴き声を録音", stopBtn: "停止して保存", audioEmpty: "音声証拠は未登録です。",
+        mediaTitle: "証拠B：写真／動画アップロード", mediaEmpty: "映像証拠は未登録です。",
+        readingTitle: "サブカテゴリと設定",
+        kpiIntent: "意図", kpiDesire: "やりたいこと", kpiVibe: "ムード",
+        catNameLbl: "お名前", subcatLbl: "サブカテゴリ", rerunBtn: "再判定する",
+        cardTitle: "スコアカード＆チャート（1200×760）", downloadBtn: "PNG保存",
+        chatTitle: "DeepSeek 証拠チャット", sendBtn: "送信",
+        chatPlaceholderLocked: "先に音声・写真・動画の証拠を追加してください…",
+        chatPlaceholderReady: "気分・したいこと・ケア・豆知識を聞く…",
+        chipWant: "今なにをしたい？", chipState: "気分や体調はどう？", chipMyth: "誤解チェック・豆知識",
+        vetAlert: "注意：気になるサインがあります。遊び判定を止めて獣医師へご相談ください。",
+        thinking: "証拠とKBを照合中…",
+        evPill: (n) => n ? `証拠：${n}件解放` : "証拠：0件ロック",
+        aiReady: "DeepSeek：待機中", aiBusy: "DeepSeek：解析中…", aiDone: "DeepSeek：同期済"
+      }
+    };
+
+    const state = {
+      lang: "zh-Hant",
+      kb: [],
+      evidence: [],
+      history: [],
+      scores: { play: 0, calm: 0, curiosity: 0, need: 0 },
+      topIntent: "LOCKED",
+      desire: "—",
+      wellbeing: "—",
+      caption: "尚未解鎖",
+      distressFlag: false,
+      busy: false,
+      cardUrl: "",
+      mr: null, chunks: [], t0: 0, timer: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const t = () => UI_COPY[state.lang];
+    const hasEvidence = () => state.evidence.length > 0;
+
+    function applyLanguage(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.dataset.i18n;
+        if (t()[key]) el.textContent = t()[key];
+      });
+      document.querySelectorAll("[data-q-key]").forEach((btn) => {
+        btn.textContent = t()[btn.dataset.qKey];
+      });
+      syncGate();
+      buildCard();
+    }
+
+    function syncGate() {
+      const ready = hasEvidence();
+      const pill = $("evidencePill");
+      pill.textContent = t().evPill(state.evidence.length);
+      pill.classList.toggle("ready", ready);
+      $("reAnalyzeBtn").disabled = !ready || state.busy;
+      $("chatInput").disabled = !ready || state.busy;
+      $("chatSendBtn").disabled = !ready || state.busy;
+      $("chatInput").placeholder = ready ? t().chatPlaceholderReady : t().chatPlaceholderLocked;
+      document.querySelectorAll("#quickChips .chip").forEach((b) => { b.disabled = !ready || state.busy; });
+      $("evidenceTags").innerHTML = ready
+        ? state.evidence.map((e) => `<span class="tag">${e.type.toUpperCase()}: ${e.label}</span>`).join("")
+        : `<span class="muted">${t().lockerEmpty}</span>`;
+    }
+
+    function upsertEvidence(type, label) {
+      state.evidence = state.evidence.filter((e) => e.type !== type).concat([{ type, label }]);
+      syncGate();
+    }
+
+    async function loadKb() {
+      try {
+        const r = await fetch("./data/kb_packs.json", { cache: "no-store" });
+        if (r.ok) {
+          const d = await r.json();
+          if (Array.isArray(d.entries)) state.kb = d.entries;
+        }
+      } catch {}
+    }
+
+    function pickKbSnippets(query = "") {
+      const q = `${query} ${$("subcategory").value} ${state.evidence.map((e) => e.label).join(" ")}`.toLowerCase();
+      return state.kb
+        .map((entry) => {
+          let score = 0;
+          if (Array.isArray(entry.subcategories) && entry.subcategories.includes($("subcategory").value)) score += 3;
+          for (const kw of entry.keywords || []) if (q.includes(String(kw).toLowerCase())) score += 2;
+          return { entry, score };
+        })
+        .filter((x) => x.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3)
+        .map(({ entry }) => {
+          const loc = entry.i18n?.[state.lang] || entry.i18n?.["zh-Hant"] || entry.i18n?.en || {};
+          return { id: entry.id, subcategory: entry.subcategories?.[0] || "general", title: loc.title || entry.id, advice: loc.advice || "", vetRedFlag: Boolean(entry.vetRedFlag) };
+        });
+    }
+
+    async function runAnalyze(trigger) {
+      if (!hasEvidence() || state.busy) return;
+      state.busy = true; syncGate();
+      $("aiPill").textContent = t().aiBusy; $("aiPill").classList.add("busy");
+      try {
+        const r = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: "analyze", trigger, lang: state.lang, hasEvidence: true,
+            evidenceItems: state.evidence.map((e) => `${e.type}:${e.label}`),
+            evidenceSummary: state.evidence.map((e) => `${e.type}(${e.label})`).join(" + "),
+            catName: $("catName").value.trim() || "Mochi",
+            room: $("room").value,
+            subcategory: $("subcategory").value,
+            kbSnippets: pickKbSnippets(trigger)
+          })
+        });
+        const d = await r.json();
+        if (!d.locked) {
+          state.topIntent = d.topIntent || "playful";
+          if (d.subcategory && Array.from($("subcategory").options).some((o) => o.value === d.subcategory)) {
+            $("subcategory").value = d.subcategory;
+          }
+          state.scores = d.scores || { play: 75, calm: 60, curiosity: 85, need: 35 };
+          state.desire = d.desire || "—";
+          state.wellbeing = d.wellbeing || "—";
+          state.caption = d.caption || "—";
+          state.distressFlag = Boolean(d.distressFlag);
+          $("outIntent").textContent = state.topIntent;
+          $("outDesire").textContent = state.desire;
+          $("outWellbeing").textContent = state.wellbeing;
+          $("captionOut").textContent = state.caption;
+          $("distressBanner").style.display = state.distressFlag ? "block" : "none";
+        }
+        $("aiPill").textContent = t().aiDone;
+      } catch {
+        $("aiPill").textContent = t().aiReady;
+      } finally {
+        $("aiPill").classList.remove("busy");
+        state.busy = false; syncGate(); buildCard();
+      }
+    }
+
+    async function decodeAudio(blob, name) {
+      let label = name;
+      try {
+        const buf = await blob.arrayBuffer();
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new Ctx();
+        const decoded = await ctx.decodeAudioData(buf);
+        const ch = decoded.getChannelData(0);
+        let sum = 0; for (let i = 0; i < ch.length; i += 8) sum += ch[i] * ch[i];
+        const rms = Math.sqrt(sum / Math.max(1, ch.length / 8));
+        await ctx.close();
+        label = `${rms > 0.14 ? "meow_peak" : rms > 0.04 ? "chirp" : "purr"} rms=${rms.toFixed(2)}`;
+      } catch {}
+      $("voiceReadout").textContent = label;
+      upsertEvidence("audio", label);
+      await runAnalyze("audio");
+    }
+
+    $("recBtn").addEventListener("click", async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        state.chunks = [];
+        const mr = new MediaRecorder(stream); state.mr = mr;
+        mr.ondataavailable = (e) => { if (e.data.size) state.chunks.push(e.data); };
+        mr.onstop = async () => {
+          stream.getTracks().forEach((tr) => tr.stop());
+          const blob = new Blob(state.chunks, { type: mr.mimeType || "audio/webm" });
+          $("audioPlayer").src = URL.createObjectURL(blob); $("audioPlayer").style.display = "block";
+          await decodeAudio(blob, "mic");
+        };
+        mr.start(); state.t0 = performance.now();
+        $("recBtn").classList.add("active"); $("recBtn").disabled = true; $("stopBtn").disabled = false;
+        state.timer = setInterval(() => { $("recTimer").textContent = `${((performance.now() - state.t0) / 1000).toFixed(1)}s`; }, 100);
+      } catch { $("voiceReadout").textContent = "Mic unavailable"; }
+    });
+
+    $("stopBtn").addEventListener("click", () => {
+      clearInterval(state.timer);
+      if (state.mr && state.mr.state !== "inactive") state.mr.stop();
+      $("recBtn").classList.remove("active"); $("recBtn").disabled = false; $("stopBtn").disabled = true;
+    });
+
+    $("audioInput").addEventListener("change", async (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      $("audioPlayer").src = URL.createObjectURL(f); $("audioPlayer").style.display = "block";
+      await decodeAudio(f, f.name.slice(0, 20));
+    });
+
+    function sampleLum(el) {
+      const c = document.createElement("canvas"); c.width = 96; c.height = 96;
+      const ctx = c.getContext("2d"); ctx.drawImage(el, 0, 0, 96, 96);
+      const d = ctx.getImageData(0, 0, 96, 96).data;
+      let s = 0; for (let i = 0; i < d.length; i += 4) s += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      return s / (d.length / 4);
+    }
+
+    $("mediaInput").addEventListener("change", (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const url = URL.createObjectURL(f);
+      $("imgPreview").style.display = "none"; $("vidPreview").style.display = "none";
+      if (f.type.startsWith("video/")) {
+        const v = $("vidPreview"); v.src = url; v.style.display = "block";
+        v.onloadedmetadata = async () => {
+          const dur = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 1;
+          const vals = [];
+          for (const p of [0.15, 0.5, 0.85]) {
+            await new Promise((r) => { v.onseeked = r; v.currentTime = Math.min(dur * p, Math.max(0, dur - 0.05)); });
+            vals.push(sampleLum(v));
+          }
+          const lbl = `3f_${Math.max(...vals) - Math.min(...vals) > 20 ? "motion" : "still"}`;
+          $("mediaReadout").textContent = lbl; upsertEvidence("video", lbl); await runAnalyze("video");
+        };
+      } else {
+        const img = $("imgPreview"); img.src = url; img.style.display = "block";
+        img.onload = async () => {
+          const lbl = `${img.naturalWidth}x${img.naturalHeight}_lum${Math.round(sampleLum(img))}`;
+          $("mediaReadout").textContent = lbl; upsertEvidence("photo", lbl); await runAnalyze("photo");
+        };
+      }
+    });
+
+    function rr(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+    }
+    function wrap(ctx, text, maxW) {
+      const words = String(text || "").split(/\s+/).filter(Boolean);
+      const out = []; let line = "";
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width <= maxW) line = test; else { if (line) out.push(line); line = w; }
+      }
+      if (line) out.push(line); return out;
+    }
+
+    function buildCard() {
+      const c = document.createElement("canvas"); c.width = 1200; c.height = 760;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#0b0e14"; ctx.fillRect(0, 0, 1200, 760);
+      ctx.fillStyle = "#131822"; rr(ctx, 34, 34, 1132, 692, 28); ctx.fill();
+      ctx.strokeStyle = "#273146"; ctx.lineWidth = 3; ctx.stroke();
+
+      const name = ($("catName").value || "Mochi").trim();
+      ctx.fillStyle = "#f4f7fc"; ctx.font = "700 40px sans-serif";
+      ctx.fillText(`MeoWish · ${name} (${state.lang})`, 76, 108);
+      ctx.fillStyle = "#98a5bd"; ctx.font = "500 22px sans-serif";
+      ctx.fillText(hasEvidence() ? `${$("subcategory").value}  |  ${state.desire}` : t().lockerEmpty, 76, 148);
+
+      ctx.fillStyle = "#0f131c"; rr(ctx, 76, 182, 1048, 300, 20); ctx.fill();
+      const bars = [
+        { label: "Play", val: state.scores.play, color: "#f4a261" },
+        { label: "Calm", val: state.scores.calm, color: "#6ee7b7" },
+        { label: "Curiosity", val: state.scores.curiosity, color: "#93c5fd" },
+        { label: "Need", val: state.scores.need, color: "#f87171" }
+      ];
+      bars.forEach((b, i) => {
+        const y = 212 + i * 62;
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "600 22px sans-serif"; ctx.fillText(b.label, 124, y + 26);
+        ctx.fillStyle = "#222b3d"; rr(ctx, 274, y + 4, 740, 30, 15); ctx.fill();
+        if (b.val > 0) { ctx.fillStyle = b.color; rr(ctx, 274, y + 4, Math.max(18, (740 * b.val) / 100), 30, 15); ctx.fill(); }
+        ctx.fillStyle = "#98a5bd"; ctx.fillText(`${b.val}%`, 1032, y + 27);
+      });
+
+      ctx.fillStyle = state.distressFlag ? "#3a161b" : "#1a2130"; rr(ctx, 76, 506, 1048, 186, 20); ctx.fill();
+      ctx.fillStyle = state.distressFlag ? "#fca5a5" : "#f4f7fc"; ctx.font = "600 27px sans-serif";
+      wrap(ctx, state.caption, 984).slice(0, 3).forEach((ln, i) => ctx.fillText(ln, 108, 558 + i * 38));
+
+      c.toBlob((blob) => {
+        if (!blob) return;
+        if (state.cardUrl) URL.revokeObjectURL(state.cardUrl);
+        state.cardUrl = URL.createObjectURL(blob);
+        $("cardPreview").src = state.cardUrl;
+        $("downloadLink").href = state.cardUrl;
+      }, "image/png");
+    }
+
+    function appendMsg(role, text) {
+      const div = document.createElement("div"); div.className = `msg ${role}`; div.textContent = text;
+      $("chatLog").appendChild(div); $("chatLog").scrollTop = $("chatLog").scrollHeight; return div;
+    }
+
+    async function sendChat(text) {
+      const q = String(text || "").trim();
+      if (!q || !hasEvidence() || state.busy) return;
+      appendMsg("user", q);
+      const pending = appendMsg("assistant", t().thinking);
+      state.busy = true; syncGate();
+      try {
+        const r = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: "chat", message: q, lang: state.lang, hasEvidence: true,
+            evidenceItems: state.evidence.map((e) => `${e.type}:${e.label}`),
+            evidenceSummary: state.evidence.map((e) => `${e.type}(${e.label})`).join(" + "),
+            catName: $("catName").value.trim() || "Mochi",
+            room: $("room").value, subcategory: $("subcategory").value, topIntent: state.topIntent,
+            kbSnippets: pickKbSnippets(q), history: state.history.slice(-6)
+          })
+        });
+        const d = await r.json();
+        const reply = d.reply || d.caption || "OK";
+        pending.textContent = reply;
+        state.history.push({ role: "user", text: q }, { role: "assistant", text: reply });
+      } catch {
+        pending.textContent = pickKbSnippets(q)[0]?.advice || "KB fallback";
+      } finally { state.busy = false; syncGate(); }
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((b) => b.addEventListener("click", () => applyLanguage(b.dataset.lang)));
+    $("reAnalyzeBtn").addEventListener("click", () => runAnalyze("rerun"));
+    $("resetBtn").addEventListener("click", () => {
+      state.evidence = []; state.scores = { play: 0, calm: 0, curiosity: 0, need: 0 };
+      state.topIntent = "LOCKED"; state.desire = "—"; state.wellbeing = "—"; state.caption = t().lockerEmpty;
+      $("outIntent").textContent = state.topIntent; $("outDesire").textContent = "—"; $("outWellbeing").textContent = "—";
+      $("captionOut").textContent = state.caption; $("audioPlayer").style.display = "none";
+      $("imgPreview").style.display = "none"; $("vidPreview").style.display = "none";
+      syncGate(); buildCard();
+    });
+    $("quickChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-q-key]");
+      if (btn) sendChat(t()[btn.dataset.qKey]);
+    });
+    $("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault(); const q = $("chatInput").value; $("chatInput").value = ""; sendChat(q);
+    });
+    ["catName", "room", "subcategory"].forEach((id) => $(id).addEventListener("change", buildCard));
+
+    loadKb().then(() => applyLanguage("zh-Hant"));
+  </script>
+</body>
+</html>
