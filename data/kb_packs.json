@@ -1,95 +1,172 @@
 {
-  "version": "2.0",
+  "version": "4.0",
+  "languages": ["zh-Hant", "en", "ja"],
+  "subcategories": [
+    "vocal_theater",
+    "body_signals",
+    "play_routines",
+    "nutrition_hydration",
+    "environment_setup",
+    "social_bonding",
+    "assumptions_mythbusting",
+    "fun_facts",
+    "emotional_support",
+    "vet_triage"
+  ],
   "entries": [
     {
-      "id": "emo-overwhelmed-reset",
-      "category": "emotional_support",
-      "keywords": ["stressed", "overwhelmed", "guilty", "anxious", "exhausted", "burnout", "lonely", "cry"],
-      "intents": ["anxious", "distress", "greeting"],
-      "rooms": ["home", "bedroom", "living_room"],
-      "title": "Caregiver exhale & tiny wins",
-      "advice": "You do not have to decode every meow tonight. If food, clean water, and a quiet litter box are covered, take one slow breath—kittens thrive on steady calm more than perfection.",
-      "vetRedFlag": false
+      "id": "vocal-dramatic-court",
+      "subcategories": ["vocal_theater", "fun_facts"],
+      "keywords": ["meow", "chirp", "dramatic", "叫", "喵", "鳴き声", "アピール"],
+      "intents": ["greeting", "playful"],
+      "rooms": ["home", "living_room"],
+      "vetRedFlag": false,
+      "i18n": {
+        "zh-Hant": {
+          "title": "喵星劇場第一號證物",
+          "advice": "成年貓很少對同類喵喵叫，牠們把最有戲的聲線留給人類鏟屎官；搭配耳朵與尾巴看更準。"
+        },
+        "en": {
+          "title": "Exhibit A: Vocal Theater",
+          "advice": "Adult cats rarely meow at each other—they reserve their most expressive pitch shifts for humans."
+        },
+        "ja": {
+          "title": "証拠A：にゃんこ劇場",
+          "advice": "成猫同士はめったにニャーと鳴きません。感情表現豊かな鳴き声は人間向けに進化したものです。"
+        }
+      }
     },
     {
-      "id": "emo-grief-comfort",
-      "category": "emotional_support",
-      "keywords": ["miss", "loss", "sad", "hurt", "vet bill", "scared", "worried"],
-      "intents": ["hiding", "lethargic", "distress"],
-      "rooms": ["home", "carrier"],
-      "title": "Gentle check-in without pressure",
-      "advice": "Validate the worry first, then pick one concrete observation to write down (appetite, breathing rate, or litter trips) so you have a clear anchor.",
-      "vetRedFlag": false
+      "id": "body-slow-blink-trust",
+      "subcategories": ["body_signals", "assumptions_mythbusting", "social_bonding"],
+      "keywords": ["blink", "ignore", "back", "眨眼", "背對", "無視", "まばたき", "そっぽ"],
+      "intents": ["greeting", "hiding"],
+      "rooms": ["home", "living_room", "bedroom"],
+      "vetRedFlag": false,
+      "i18n": {
+        "zh-Hant": {
+          "title": "慢眨眼不是冷落",
+          "advice": "常見迷思：背對或慢眨眼代表討厭。其實在貓咪社交裡，這多半代表低防備與信任。"
+        },
+        "en": {
+          "title": "Slow Blinks Aren't Rejection",
+          "advice": "Myth check: turning away or slow-blinking usually signals low threat and trust rather than coldness."
+        },
+        "ja": {
+          "title": "ゆっくりまばたきは信頼の証",
+          "advice": "よくある誤解：背を向けるのは嫌いだからではなく、警戒心が低く安心しているサインの場合が多いです。"
+        }
+      }
     },
     {
-      "id": "care-wand-cooldown",
-      "category": "kitten_care",
-      "keywords": ["zoomies", "hyper", "biting", "scratching", "night", "awake", "play"],
-      "intents": ["zoomies", "playful", "restless"],
+      "id": "purr-dual-engine",
+      "subcategories": ["assumptions_mythbusting", "body_signals"],
+      "keywords": ["purr", "呼嚕", "咕嚕", "ゴロゴロ", "喉鳴らし"],
+      "intents": ["greeting", "anxious"],
+      "rooms": ["home", "bedroom"],
+      "vetRedFlag": false,
+      "i18n": {
+        "zh-Hant": {
+          "title": "呼嚕聲不只是開心錶",
+          "advice": "呼嚕可能是撒嬌，也可能是自我安撫；請把食慾、姿態與呼吸頻率一起納入判讀。"
+        },
+        "en": {
+          "title": "Purring Isn't Only Joy",
+          "advice": "Purring can mark affection or self-soothing—read posture, appetite, and pacing alongside sound."
+        },
+        "ja": {
+          "title": "ゴロゴロ音は幸福メーターだけじゃない",
+          "advice": "満足だけでなく自己鎮静のために鳴ることもあります。姿勢や食欲とあわせて見てください。"
+        }
+      }
+    },
+    {
+      "id": "play-hunt-catch-feast",
+      "subcategories": ["play_routines", "environment_setup"],
+      "keywords": ["zoomies", "want", "play", "追逐", "暴衝", "逗貓棒", "大運動会", "遊びたい"],
+      "intents": ["zoomies", "playful"],
       "rooms": ["living_room", "bedroom", "home"],
-      "title": "Hunt-catch-eat-sleep cycle",
-      "advice": "Run two 5-minute wand-toy chases, let the kitten actually catch the lure, then serve a small meal to encourage grooming and longer sleep.",
-      "vetRedFlag": false
+      "vetRedFlag": false,
+      "i18n": {
+        "zh-Hant": {
+          "title": "狩獵→捕獲→進食→入睡",
+          "advice": "安排 2 段 5 分鐘逗貓棒追逐並讓牠成功抓到獵物，再給一小份餐食，有助收心與入睡。"
+        },
+        "en": {
+          "title": "Hunt-Catch-Eat-Sleep Loop",
+          "advice": "Run two 5-minute wand chases ending in a real catch, then offer a small meal to cue grooming and rest."
+        },
+        "ja": {
+          "title": "狩り→捕獲→食事→睡眠",
+          "advice": "じゃらし遊びを短く2回行い、最後に捕まえさせてから少量の食事をすると落ち着きやすくなります。"
+        }
+      }
     },
     {
-      "id": "care-hiding-routine",
-      "category": "kitten_care",
-      "keywords": ["hiding", "shy", "new kitten", "carrier", "litter", "water"],
-      "intents": ["hiding", "anxious", "greeting"],
-      "rooms": ["home", "bathroom", "carrier"],
-      "title": "Basecamp & low-pressure bonding",
-      "advice": "Keep a covered retreat, fresh water away from the litter box, and sit nearby reading softly instead of forcing eye contact or lifting.",
-      "vetRedFlag": false
+      "id": "nutrition-water-stations",
+      "subcategories": ["nutrition_hydration", "environment_setup"],
+      "keywords": ["water", "drink", "bowl", "喝水", "水碗", "水分", "フード"],
+      "intents": ["greeting", "lethargic"],
+      "rooms": ["home", "kitchen"],
+      "vetRedFlag": false,
+      "i18n": {
+        "zh-Hant": {
+          "title": "分區擺放飲水與貓砂",
+          "advice": "水碗建議遠離貓砂盆與重油味區域；若偏好流動感，可觀察對淺盤或飲水機的反應。"
+        },
+        "en": {
+          "title": "Separate Water & Litter Zones",
+          "advice": "Keep water stations away from litter boxes and strong odors; test wide/shallow bowls if whiskers touch."
+        },
+        "ja": {
+          "title": "水飲み場とトイレを離す",
+          "advice": "水飲み場はトイレや強い匂いから離し、ヒゲが当たりにくい広めの器も試してみてください。"
+        }
+      }
+    },
+    {
+      "id": "emo-caregiver-reset",
+      "subcategories": ["emotional_support", "social_bonding"],
+      "keywords": ["tired", "stressed", "guilt", "累", "焦慮", "內疚", "疲れた", "不安"],
+      "intents": ["anxious", "hiding"],
+      "rooms": ["home", "carrier"],
+      "vetRedFlag": false,
+      "i18n": {
+        "zh-Hant": {
+          "title": "鏟屎官深呼吸重置",
+          "advice": "你不需要替每一次喵叫給出滿分答案。只要糧水充足、環境安靜，今天就算合格。"
+        },
+        "en": {
+          "title": "Caregiver Exhale",
+          "advice": "You don't have to decode every sound tonight—steady calm, food, and water are already enough."
+        },
+        "ja": {
+          "title": "お世話する人の深呼吸",
+          "advice": "すべての鳴き声を完璧に解読しなくて大丈夫。ごはんとお水と安心できる場所があれば十分です。"
+        }
+      }
     },
     {
       "id": "care-vet-red-flags",
-      "category": "kitten_care",
-      "keywords": ["open mouth", "panting", "bleeding", "seizure", "collapse", "blocked", "vomiting", "pale gums", "pain"],
+      "subcategories": ["vet_triage"],
+      "keywords": ["open mouth breathing", "panting", "seizure", "collapse", "bleeding", "張口喘氣", "血尿", "抽搐", "昏倒", "開口呼吸", "血尿", "痙攣"],
       "intents": ["distress", "lethargic"],
       "rooms": ["home", "carrier"],
-      "title": "Same-day vet triage",
-      "advice": "Open-mouth breathing, repeated vomiting, trouble urinating, pale gums, or sudden collapse needs prompt veterinary care—skip playful captions.",
-      "vetRedFlag": true
-    },
-    {
-      "id": "assume-purr-only-happy",
-      "category": "assumptions",
-      "keywords": ["purr", "purring", "happy", "pain", "self soothing"],
-      "intents": ["greeting", "hiding", "anxious"],
-      "rooms": ["home", "bedroom"],
-      "title": "Purring is not always pure joy",
-      "advice": "Common assumption: purring always means relaxation. Cats also purr to self-soothe during stress, hunger, or discomfort—pair it with posture and appetite.",
-      "vetRedFlag": false
-    },
-    {
-      "id": "assume-slow-blink-reject",
-      "category": "assumptions",
-      "keywords": ["ignore", "turned back", "slow blink", " aloof", "cold"],
-      "intents": ["greeting", "playful"],
-      "rooms": ["home", "living_room"],
-      "title": "Turning away can mean trust",
-      "advice": "Common assumption: turning away means rejection. In multi-cat and human spaces, showing a flank or slow-blinking often signals low threat and trust.",
-      "vetRedFlag": false
-    },
-    {
-      "id": "fact-whisker-radar",
-      "category": "fun_facts",
-      "keywords": ["whiskers", "dark", "doorway", "fit", "fact"],
-      "intents": ["playful", "zoomies", "greeting"],
-      "rooms": ["home", "living_room"],
-      "title": "Whiskers as spatial gauges",
-      "advice": "Fun fact: a kitten's whiskers are richly innervated proprioceptors that help estimate tight openings and air currents—never trim them.",
-      "vetRedFlag": false
-    },
-    {
-      "id": "fact-meow-for-humans",
-      "category": "fun_facts",
-      "keywords": ["meow", "talking", "vocal", "why meow", "fact"],
-      "intents": ["greeting", "playful"],
-      "rooms": ["home", "kitchen"],
-      "title": "Meows evolved for humans",
-      "advice": "Fun fact: adult cats rarely rely on classic meows with each other; they tune pitch and timing heavily for human caregivers.",
-      "vetRedFlag": false
+      "vetRedFlag": true,
+      "i18n": {
+        "zh-Hant": {
+          "title": "先暫停娛樂、盡快就醫確認",
+          "advice": "若出現張口喘氣、排尿困難、反覆嘔吐、牙齦蒼白或虛脫，請立刻停止趣味解讀並聯繫獸醫。"
+        },
+        "en": {
+          "title": "Pause Play for Vet Triage",
+          "advice": "Open-mouth breathing, urinary straining, repeated vomiting, pale gums, or collapse needs prompt vet care."
+        },
+        "ja": {
+          "title": "遊びを止めて受診を検討",
+          "advice": "開口呼吸・排尿トラブル・繰り返す嘔吐・歯茎の蒼白やぐったり感がある場合は早めに動物病院へ。"
+        }
+      }
     }
   ]
 }
