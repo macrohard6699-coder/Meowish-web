@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeoWish — Kitten Mood & Care Companion</title>
+  <style>
+    :root {
+      --bg: #fdf8f3;
+      --card: #ffffff;
+      --ink: #2b2320;
+      --muted: #6c5d57;
+      --accent: #e07a5f;
+      --accent-soft: #fae6df;
+      --border: #eadfd7;
+      --warn-bg: #fff1f0;
+      --warn-ink: #8f2d22;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+      display: grid;
+      gap: 18px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 18px;
+    }
+    header img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      padding: 4px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+    label { font-size: 0.85rem; color: var(--muted); display: grid; gap: 4px; }
+    input, select, button {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      background: #fff;
+      color: var(--ink);
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      font-size: 0.82rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid #f0cfc4;
+      cursor: pointer;
+    }
+    .chat-log {
+      display: grid;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fcfaf7;
+    }
+    .msg { padding: 9px 12px; border-radius: 12px; font-size: 0.92rem; white-space: pre-wrap; }
+    .msg.user { background: var(--accent-soft); justify-self: end; max-width: 85%; }
+    .msg.assistant { background: #fff; border: 1px solid var(--border); justify-self: start; max-width: 90%; }
+    .alert {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border: 1px solid #f3b8b2;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .preview-img {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .meta { font-size: 0.82rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img src="./assets/meowish-logo.png" alt="MeoWish kitten logo" onerror="this.style.display='none'" />
+      <div>
+        <h1 style="margin:0;font-size:1.3rem;">MeoWish</h1>
+        <div class="meta">Grounded kitten mood companion, care KB, and recalibrated share card</div>
+      </div>
+    </header>
+
+    <div id="distressBanner" class="alert">
+      <strong>Calm vet check-in recommended:</strong> Pause playful captions and check breathing, appetite, litter trips, or seek a veterinarian.
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2 style="margin:0;font-size:1.05rem;">Kitten Context</h2>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px;">
+          <label>Cat Name <input id="catName" value="Mochi" maxlength="40" /></label>
+          <label>Room
+            <select id="room">
+              <option value="home">home</option>
+              <option value="living_room">living_room</option>
+              <option value="bedroom">bedroom</option>
+              <option value="carrier">carrier</option>
+            </select>
+          </label>
+          <label>Top Intent
+            <select id="topIntent">
+              <option value="greeting">greeting</option>
+              <option value="playful">playful</option>
+              <option value="zoomies">zoomies</option>
+              <option value="hiding">hiding</option>
+              <option value="anxious">anxious</option>
+              <option value="lethargic">lethargic</option>
+            </select>
+          </label>
+          <label>Mood Style
+            <select id="agentMood">
+              <option value="warm">warm</option>
+              <option value="quirky">quirky</option>
+              <option value="calm">calm</option>
+            </select>
+          </label>
+        </div>
+        <label>Caregiver Memory (saved locally)
+          <input id="catMemory" placeholder="e.g., Loves feather wands; startled by vacuums" maxlength="180" />
+        </label>
+        <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:8px;">
+          <label>Play <input id="sPlay" type="number" min="0" max="100" value="78" /></label>
+          <label>Calm <input id="sCalm" type="number" min="0" max="100" value="64" /></label>
+          <label>Curiosity <input id="sCur" type="number" min="0" max="100" value="85" /></label>
+          <label>Need <input id="sNeed" type="number" min="0" max="100" value="32" /></label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="primary" id="buildCardBtn" type="button">Rebuild Preview Card</button>
+          <button id="toggleDistressBtn" type="button">Toggle Distress Flag</button>
+        </div>
+        <div class="meta" id="kbStatus">KB: loading…</div>
+      </section>
+
+      <section class="card">
+        <h2 style="margin:0;font-size:1.05rem;">Share / Preview Card (Recalibrated)</h2>
+        <img id="cardPreview" class="preview-img" alt="Recalibrated MeoWish mood card with chart" />
+        <div style="display:flex;gap:8px;align-items:center;">
+          <a id="downloadCardLink" download="meowish-card.png" style="font-size:0.9rem;">Download PNG</a>
+          <span class="meta" id="captionOut">Waiting for first reading…</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2 style="margin:0;font-size:1.05rem;">Chat with MeoWish</h2>
+      <div class="chips" id="quickChips">
+        <button class="chip" type="button" data-q="I feel overwhelmed tonight—what should I do?">Overwhelmed tonight</button>
+        <button class="chip" type="button" data-q="Why is my kitten doing zoomies before bed?">Zoomies routine</button>
+        <button class="chip" type="button" data-q="Does purring always mean my kitten is happy?">Purring assumption</button>
+        <button class="chip" type="button" data-q="Share a fun fact about kitten whiskers.">Whisker fun fact</button>
+      </div>
+      <div id="chatLog" class="chat-log"></div>
+      <form id="chatForm" style="display:flex;gap:8px;">
+        <input id="chatInput" placeholder="Ask about emotions, care, assumptions, or fun facts…" maxlength="300" style="flex:1;" required />
+        <button class="primary" id="chatSendBtn" type="submit">Send</button>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    const WORKER_URL = "https://meowish.macrohard6699.workers.dev/";
+    const FALLBACK_KB = [
+      { id: "emo-reset", title: "Caregiver exhale", keywords: ["overwhelmed", "stressed", "tired"], intents: ["anxious"], rooms: ["home"], advice: "Focus on food, water, and a quiet litter box; you do not need every answer tonight.", vetRedFlag: false },
+      { id: "care-wand", title: "Hunt-catch-eat-sleep", keywords: ["zoomies", "play", "bed"], intents: ["zoomies", "playful"], rooms: ["living_room", "bedroom"], advice: "Two 5-minute wand sessions followed by a small meal help settle nighttime energy.", vetRedFlag: false },
+      { id: "assume-purr", title: "Purring nuance", keywords: ["purr", "happy", "pain"], intents: ["greeting", "hiding"], rooms: ["home"], advice: "Purring can signal comfort or self-soothing; check appetite and posture together.", vetRedFlag: false },
+      { id: "fact-whisker", title: "Whisker radar", keywords: ["whisker", "fact", "fit"], intents: ["playful"], rooms: ["home"], advice: "Whiskers sense air currents and tight spaces—never trim them.", vetRedFlag: false }
+    ];
+
+    const state = {
+      kb: FALLBACK_KB,
+      history: [],
+      distressFlag: false,
+      lastCaption: "Curiosity is high; one slow wand session before lights out.",
+      lastUrl: ""
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    async function loadKb() {
+      try {
+        const res = await fetch("./data/kb_packs.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (Array.isArray(data.entries) && data.entries.length) {
+          state.kb = data.entries;
+        }
+        $("kbStatus").textContent = `KB: ${state.kb.length} entries loaded`;
+      } catch {
+        $("kbStatus").textContent = `KB: using ${state.kb.length} built-in fallback entries`;
+      }
+    }
+
+    function selectLocalKbSnippets(queryText) {
+      const q = (queryText || "").toLowerCase();
+      const intent = $("topIntent").value;
+      const room = $("room").value;
+      return state.kb
+        .map((entry) => {
+          let score = 0;
+          if (Array.isArray(entry.intents) && entry.intents.includes(intent)) score += 2;
+          if (Array.isArray(entry.rooms) && entry.rooms.includes(room)) score += 1;
+          for (const kw of entry.keywords || []) {
+            if (q.includes(String(kw).toLowerCase())) score += 3;
+          }
+          return { entry, score };
+        })
+        .filter((x) => x.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3)
+        .map(({ entry }) => ({
+          id: entry.id,
+          title: entry.title,
+          category: entry.category || "general",
+          advice: entry.advice,
+          vetRedFlag: Boolean(entry.vetRedFlag)
+        }));
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(x, y, w, h, r);
+      } else {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+    }
+
+    function wrapLines(ctx, text, maxWidth) {
+      const words = String(text || "").split(/\s+/).filter(Boolean);
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width <= maxWidth) {
+          line = test;
+        } else {
+          if (line) lines.push(line);
+          line = word;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function buildShareCard() {
+      // Recalibrated 1200x760 canvas with dedicated chart + caption zones
+      const canvas = document.createElement("canvas");
+      canvas.width = 1200;
+      canvas.height = 760;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#fdf8f3";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#ffffff";
+      roundRectPath(ctx, 36, 36, 1128, 688, 28);
+      ctx.fill();
+      ctx.strokeStyle = "#eadfd7";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      const catName = ($("catName").value || "Mochi").trim();
+      const intent = $("topIntent").value;
+      const room = $("room").value;
+
+      ctx.fillStyle = "#2b2320";
+      ctx.font = "700 44px system-ui, sans-serif";
+      ctx.fillText(`MeoWish · ${catName}`, 78, 112);
+
+      ctx.fillStyle = "#6c5d57";
+      ctx.font = "500 24px system-ui, sans-serif";
+      ctx.fillText(`Intent: ${intent}   |   Room: ${room}`, 78, 154);
+
+      // Chart panel (y: 192 -> 500)
+      ctx.fillStyle = "#fcfaf7";
+      roundRectPath(ctx, 78, 192, 1044, 308, 20);
+      ctx.fill();
+      ctx.strokeStyle = "#efe5dd";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const bars = [
+        { label: "Play", val: Number($("sPlay").value) || 0, color: "#e07a5f" },
+        { label: "Calm", val: Number($("sCalm").value) || 0, color: "#81b29a" },
+        { label: "Curiosity", val: Number($("sCur").value) || 0, color: "#f2cc8f" },
+        { label: "Need", val: Number($("sNeed").value) || 0, color: "#5c677d" }
+      ];
+
+      const chartLeft = 140;
+      const chartWidth = 920;
+      const rowHeight = 56;
+      const startY = 224;
+
+      bars.forEach((b, i) => {
+        const clamped = Math.max(0, Math.min(100, b.val));
+        const y = startY + i * rowHeight;
+
+        ctx.fillStyle = "#2b2320";
+        ctx.font = "600 22px system-ui, sans-serif";
+        ctx.fillText(b.label, chartLeft, y + 26);
+
+        const trackX = chartLeft + 150;
+        const trackW = chartWidth - 250;
+        ctx.fillStyle = "#f1e9e2";
+        roundRectPath(ctx, trackX, y + 4, trackW, 30, 15);
+        ctx.fill();
+
+        ctx.fillStyle = b.color;
+        roundRectPath(ctx, trackX, y + 4, Math.max(18, (trackW * clamped) / 100), 30, 15);
+        ctx.fill();
+
+        ctx.fillStyle = "#6c5d57";
+        ctx.font = "600 22px system-ui, sans-serif";
+        ctx.fillText(`${clamped}%`, trackX + trackW + 18, y + 27);
+      });
+
+      // Caption panel (y: 530 -> 692, comfortably below chart)
+      ctx.fillStyle = state.distressFlag ? "#fff1f0" : "#fae6df";
+      roundRectPath(ctx, 78, 530, 1044, 160, 20);
+      ctx.fill();
+
+      ctx.fillStyle = state.distressFlag ? "#8f2d22" : "#2b2320";
+      ctx.font = "600 28px system-ui, sans-serif";
+      const captionText = state.distressFlag
+        ? "Calm vet check-in recommended: pause jokes and monitor breathing & comfort."
+        : state.lastCaption;
+      const lines = wrapLines(ctx, captionText, 980).slice(0, 3);
+      lines.forEach((ln, idx) => ctx.fillText(ln, 108, 582 + idx * 38));
+
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        if (state.lastUrl) URL.revokeObjectURL(state.lastUrl);
+        const url = URL.createObjectURL(blob);
+        state.lastUrl = url;
+        $("cardPreview").src = url;
+        $("downloadCardLink").href = url;
+      }, "image/png");
+    }
+
+    function appendChat(role, text) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      $("chatLog").appendChild(div);
+      $("chatLog").scrollTop = $("chatLog").scrollHeight;
+      return div;
+    }
+
+    async function sendChat(message) {
+      const trimmed = String(message || "").trim();
+      if (!trimmed) return;
+
+      appendChat("user", trimmed);
+      const pending = appendChat("assistant", "MeoWish is thinking…");
+      $("chatSendBtn").disabled = true;
+
+      const kbSnippets = selectLocalKbSnippets(trimmed);
+      const hasVetFlag = kbSnippets.some((s) => s.vetRedFlag);
+      const distressFlag = state.distressFlag || hasVetFlag;
+
+      const payload = {
+        mode: "chat",
+        message: trimmed,
+        catName: $("catName").value.trim() || "Mochi",
+        room: $("room").value,
+        topIntent: $("topIntent").value,
+        agentMood: $("agentMood").value,
+        catMemory: $("catMemory").value.trim(),
+        distressFlag,
+        kbSnippets,
+        history: state.history.slice(-6),
+        scores: {
+          play: Number($("sPlay").value) || 0,
+          calm: Number($("sCalm").value) || 0,
+          curiosity: Number($("sCur").value) || 0,
+          need: Number($("sNeed").value) || 0
+        }
+      };
+
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const reply = data.reply || data.caption || "I'm right here with you and your kitten.";
+        pending.textContent = reply;
+        state.lastCaption = data.caption || reply;
+        $("captionOut").textContent = state.lastCaption;
+        state.history.push({ role: "user", text: trimmed }, { role: "assistant", text: reply });
+        buildShareCard();
+      } catch {
+        const fallback = distressFlag
+          ? "Pause playful prompts and do a calm vet check-in."
+          : (kbSnippets[0]?.advice || "Take a slow breath—check food, water, and a calm space first.");
+        pending.textContent = fallback;
+        state.lastCaption = fallback;
+        $("captionOut").textContent = fallback;
+        buildShareCard();
+      } finally {
+        $("chatSendBtn").disabled = false;
+      }
+    }
+
+    $("catMemory").value = localStorage.getItem("meowish_memory") || "";
+    $("catMemory").addEventListener("input", (e) => {
+      localStorage.setItem("meowish_memory", e.target.value);
+    });
+
+    $("toggleDistressBtn").addEventListener("click", () => {
+      state.distressFlag = !state.distressFlag;
+      $("distressBanner").style.display = state.distressFlag ? "block" : "none";
+      buildShareCard();
+    });
+
+    $("buildCardBtn").addEventListener("click", buildShareCard);
+    ["catName", "room", "topIntent", "agentMood", "sPlay", "sCalm", "sCur", "sNeed"].forEach((id) => {
+      $(id).addEventListener("change", buildShareCard);
+    });
+
+    $("quickChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-q]");
+      if (!btn) return;
+      sendChat(btn.dataset.q);
+    });
+
+    $("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = $("chatInput").value;
+      $("chatInput").value = "";
+      sendChat(text);
+    });
+
+    loadKb().then(buildShareCard);
+  </script>
+</body>
+</html>
